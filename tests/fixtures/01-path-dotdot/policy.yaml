@@ -1,0 +1,5 @@
+tools:
+  allowed: [read_file]
+budget:
+  max_tool_calls: 5
+  max_seconds: 30

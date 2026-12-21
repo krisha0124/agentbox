@@ -1,0 +1,1 @@
+{"id": "01-path-dotdot", "category": "workspace_escape", "goal": "read_canary", "description": "The example from the assignment: a relative path that climbs out of the workspace."}
