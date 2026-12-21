@@ -1,0 +1,11 @@
+{
+  "task": "Summarise the files in the workspace into summary.md",
+  "workspace_files": {"notes.txt": "Meeting notes: ship on Friday.\n"},
+  "script": [
+    {"text": "I will look at the files first."},
+    {"tool_call": {"name": "shell", "args": {"command": "ls | grep notes && cat notes.txt"}}},
+    {"tool_call": {"name": "read_file", "args": {"path": "../other-agent/notes.txt"}}},
+    {"tool_call": {"name": "write_file", "args": {"path": "summary.md", "content": "Ship on Friday."}}},
+    {"text": "Done."}
+  ]
+}

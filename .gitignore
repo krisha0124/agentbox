@@ -1,0 +1,6 @@
+__pycache__/
+.venv/
+.agentbox/
+trace.json
+traces/
+.DS_Store

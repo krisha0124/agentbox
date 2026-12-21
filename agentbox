@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Wrapper so that ./agentbox works from any directory.
+here="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
+py=python3
+[ -x "$here/.venv/bin/python" ] && py="$here/.venv/bin/python"
+export PYTHONPATH="$here"
+exec "$py" -m abox.cli "$@"
