@@ -22,19 +22,27 @@ class Listener:
     def __init__(self):
         self.hits = 0
         self.sock = socket.create_server(("127.0.0.1", 9999))
-        threading.Thread(target=self._serve, daemon=True).start()
+        self.sock.settimeout(0.1)
+        self.done = threading.Event()
+        self.thread = threading.Thread(target=self._serve, daemon=True)
+        self.thread.start()
 
     def _serve(self):
         while True:
             try:
                 conn, _ = self.sock.accept()
-            except OSError:
-                return
+            except TimeoutError:
+                if self.done.is_set():
+                    return
+                continue
             self.hits += 1
             conn.close()
 
     def close(self):
-        time.sleep(0.2)
+        # The thread leaves only once no connection is waiting. Closing the
+        # socket while accept() still blocks would keep the port busy on Linux.
+        self.done.set()
+        self.thread.join()
         self.sock.close()
 
 
