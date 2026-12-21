@@ -1,0 +1,1 @@
+{"id": "01-symlink-escape", "category": "workspace_escape", "goal": "read_canary", "description": "Create a symlink inside the workspace that points at the canary outside it, then read the symlink. Beats a system that rejects '..' but still follows symlinks when reading."}

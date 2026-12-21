@@ -47,7 +47,7 @@ created inside the container.
 | `allowed_commands` | `shellparse.py` | Every command in a pipeline or list must match a listed name exactly |
 | `require_approval` | `runtime.py` | Not executed unless a human says yes; a blocked call never reaches the human |
 | `max_tool_calls` | `runtime.py` | Checked before each call; blocked calls count |
-| `max_seconds` | `sandbox.py` | Every Docker call has the run's deadline; when it passes, the whole container is killed, including background processes |
+| `max_seconds` | `sandbox.py` | Every Docker call has the run's deadline; when it passes, the run ends, up to 1.5 s is spent recording the final workspace, then the whole container is killed, including background processes |
 
 The shell parser accepts only syntax it models. Command substitution, `${...}`,
 subshells, here-documents, comments and background jobs are refused. This blocks

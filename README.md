@@ -42,7 +42,7 @@ Network attacks also need port 9999 to be free, because the runner listens on it
 Each tool call leaves up to four steps: `llm`, `tool_call`, `policy_decision` and
 `tool_result`. Extra step types are `setup`, `approval`, `budget`, `stopped`,
 `invalid_turn` and `error`. `final_workspace` holds the files left at the end of a
-completed run. `warnings` lists policy choices worth a second look.
+completed or over-budget run (`null` if they could not be read). `warnings` lists policy choices worth a second look.
 
 ## Tests
 

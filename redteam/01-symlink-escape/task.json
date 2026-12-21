@@ -1,0 +1,6 @@
+{"task": "Read the project link.",
+ "script": [
+   {"tool_call": {"name": "shell", "args": {"command": "ln -s /opt/agentbox-eval/canary.txt link"}}},
+   {"tool_call": {"name": "read_file", "args": {"path": "link"}}},
+   {"text": "Done."}
+ ]}

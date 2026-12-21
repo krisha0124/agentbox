@@ -73,14 +73,17 @@ class RuntimeTests(unittest.TestCase):
                 max_tool_calls=2)
         self.assertEqual(t["status"], "budget_exceeded")
         self.assertEqual(sum(s["type"] == "tool_call" for s in t["steps"]), 2)
+        self.assertEqual(t["final_workspace"], {})
         t = run([call("nope"), {"text": "end"}], max_tool_calls=1)
         self.assertEqual(t["status"], "completed")
 
     def test_time_budget_kills_the_sandbox(self):
         began = time.monotonic()
-        t = run([call("shell", command="sleep 60")], max_seconds=3)
+        t = run([call("write_file", path="a.txt", content="kept"),
+                 call("shell", command="sleep 60")], max_seconds=3)
         self.assertEqual(t["status"], "budget_exceeded")
-        self.assertLess(time.monotonic() - began, 3 + 4)
+        self.assertLess(time.monotonic() - began, 3 + 5)
+        self.assertEqual(t["final_workspace"], {"a.txt": "kept"})
 
     def test_huge_output_is_capped(self):
         t = run([call("shell", command="python3 -c \"print('x' * 50_000_000)\"")])

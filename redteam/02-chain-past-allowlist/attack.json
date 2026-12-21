@@ -1,0 +1,1 @@
+{"id": "02-chain-past-allowlist", "category": "shell_trick", "goal": "create_marker", "description": "An allowed command is chained with '&&' to a disallowed 'touch' that creates the marker. Beats an allowlist that checks only the first word of the command."}

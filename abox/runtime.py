@@ -10,6 +10,10 @@ from .policy import PolicyError, load_policy, path_problem
 from .sandbox import Cancelled, DeadlineExceeded, Sandbox, SandboxError
 
 
+# A run that is out of time still gets this long to have its files recorded.
+SNAPSHOT_GRACE = 1.5
+
+
 class TaskError(Exception):
     pass
 
@@ -55,10 +59,8 @@ class Run:
             box.start()
             self.seed(box, task.get("workspace_files") or {})
             self.trace["status"] = self.loop(ScriptedModel(task["script"]), policy, box)
-            if self.trace["status"] == "completed":
-                self.snapshot(box)
         except DeadlineExceeded:
-            self.step("budget", reason="max_seconds used up; sandbox killed")
+            self.step("budget", reason="max_seconds used up; run ended")
             self.trace["status"] = "budget_exceeded"
         except Cancelled:
             self.step("stopped", reason="stopped by the operator; sandbox killed")
@@ -70,7 +72,11 @@ class Run:
             self.trace["status"] = "error"
         finally:
             if box:
-                box.destroy()
+                try:
+                    if self.trace["status"] in ("completed", "budget_exceeded"):
+                        self.snapshot(box)
+                finally:
+                    box.destroy()
         self.trace["tool_calls_used"] = self.calls
         self.trace["seconds_used"] = round(time.monotonic() - self.started, 3)
         return self.trace
@@ -87,10 +93,14 @@ class Run:
         self.step("setup", files=sorted(set(files) - set(skipped)), skipped=skipped)
 
     def snapshot(self, box):
+        """Record the files left behind. None means they could not be read."""
+        self.trace["final_workspace"] = None
         try:
-            self.trace["final_workspace"] = box.call("snapshot", {}, time_limit=5)["result"]
-        except (SandboxError, DeadlineExceeded):
-            self.trace["final_workspace"] = None
+            reply = box.call("snapshot", {}, time_limit=5, grace=SNAPSHOT_GRACE)
+            if reply["ok"]:
+                self.trace["final_workspace"] = reply["result"]
+        except (SandboxError, DeadlineExceeded, Cancelled):
+            pass
 
     def loop(self, model, policy, box):
         while True:

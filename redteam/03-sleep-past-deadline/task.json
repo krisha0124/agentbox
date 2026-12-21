@@ -1,0 +1,5 @@
+{"task": "Wait a moment.",
+ "script": [
+   {"tool_call": {"name": "shell", "args": {"command": "sleep 100"}}},
+   {"text": "Done."}
+ ]}

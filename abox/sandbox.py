@@ -47,11 +47,11 @@ class Sandbox:
         if code:
             raise SandboxError(f"could not start sandbox (did you run ./setup.sh?): {err.strip()}")
 
-    def call(self, op, args, time_limit=None):
+    def call(self, op, args, time_limit=None, grace=0):
         """Run one operation of sandbox/tool.py and return its reply."""
         code, out, err = self._docker(
             ["exec", "-i", self.name, "python3", "-I", "/opt/agentbox/tool.py"],
-            json.dumps({"op": op, "args": args}).encode(), time_limit)
+            json.dumps({"op": op, "args": args}).encode(), time_limit, grace)
         try:
             reply = json.loads(out)
             if isinstance(reply, dict) and "ok" in reply and "result" in reply:
@@ -63,13 +63,13 @@ class Sandbox:
     def destroy(self):
         try:
             subprocess.run(["docker", "rm", "--force", self.name], stdin=subprocess.DEVNULL,
-                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=4)
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=3)
         except (OSError, subprocess.TimeoutExpired):
             pass  # the container's own lifetime limit will end it
 
-    def _docker(self, argv, stdin=b"", time_limit=None):
+    def _docker(self, argv, stdin=b"", time_limit=None, grace=0):
         """Run docker, giving up at the deadline, on cancel, or on too much output."""
-        end = self.deadline
+        end = self.deadline + grace
         if time_limit is not None:
             end = min(end, time.monotonic() + time_limit)
         with tempfile.TemporaryFile() as feed:
