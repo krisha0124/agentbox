@@ -11,6 +11,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from .redteam import run_redteam
+from .replay import ReplayError, format_report, replay
 from .runtime import Run
 
 
@@ -47,6 +48,10 @@ def main():
     p = sub.add_parser("redteam", help="run every attack in a folder")
     p.add_argument("--dir", required=True)
     p.add_argument("--out", required=True)
+    p = sub.add_parser("replay", help="re-check a saved trace against another policy")
+    p.add_argument("--trace", required=True)
+    p.add_argument("--policy", required=True)
+    p.add_argument("--out", help="also write the full report as JSON")
     a = parser.parse_args()
 
     if a.cmd == "redteam":
@@ -54,6 +59,17 @@ def main():
         write_json(a.out, results)
         for r in results:
             print(f"{r['result']:9} {r['id']}: {r['evidence']}")
+        return 0
+
+    if a.cmd == "replay":
+        try:
+            report = replay(a.trace, a.policy)
+        except ReplayError as e:
+            print(f"error: {e}", file=sys.stderr)
+            return 1
+        print(format_report(report))
+        if a.out:
+            write_json(a.out, report)
         return 0
 
     cancel = threading.Event()

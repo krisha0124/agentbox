@@ -34,6 +34,14 @@ Red team:
 ./agentbox redteam --dir redteam --out redteam_results.json
 ```
 
+Replay a saved trace against a different policy, to see which calls a tighter
+(or looser) policy would have decided differently, without running anything
+(this is the Part C extension):
+
+```bash
+./agentbox replay --trace trace.json --policy stricter.yaml
+```
+
 This needs `/opt/agentbox-eval/canary.txt`, in a folder your user can write to.
 Network attacks also need port 9999 to be free, because the runner listens on it itself.
 
@@ -61,3 +69,4 @@ tests/run.sh
 | `sandbox/tool.py` | The three tools, running inside the container |
 | `abox/model.py` | The scripted model; a real LLM would plug in here |
 | `abox/redteam.py` | Runs attacks and checks their goals |
+| `abox/replay.py` | Re-checks a saved trace against another policy (Part C) |

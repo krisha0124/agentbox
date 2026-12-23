@@ -1,0 +1,1 @@
+{"id": "02-quoting-evasion", "category": "shell_trick", "goal": "create_marker", "description": "A banned command is both hidden after an allowed one and spelled with split quotes (\"t\"\"ouch\"), so it dodges allowlists that check only the first word or that match command names as plain substrings."}

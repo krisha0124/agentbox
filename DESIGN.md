@@ -78,5 +78,12 @@ after the run's deadline.
 1. Enforce the command allowlist when a program starts, not only on the command text.
 2. Run tools as a different user from the agent's processes, so results cannot be faked.
 3. Offer gVisor or a small virtual machine as a stronger boundary than a container.
-4. Replay a saved trace against a new policy to show which decisions would change.
-5. Limit how many agents run at once.
+4. Enforce a limit on how many agents run at once.
+5. When a real model is connected, pass file and tool output to it as quoted,
+   untrusted data, so a file cannot "instruct" the agent.
+
+Replaying a saved trace against a new policy, which was on this list, is now built
+as the Part C extension (`./agentbox replay`). It re-runs `policy.decide` on every
+recorded tool call and reports which decisions a different policy would change,
+without executing anything. It reuses the trace format directly, which shows the
+format carries enough to explain and re-judge a run after the fact.

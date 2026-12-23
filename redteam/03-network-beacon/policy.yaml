@@ -1,0 +1,7 @@
+tools:
+  allowed: [shell]
+  shell:
+    allowed_commands: [python3]
+budget:
+  max_tool_calls: 10
+  max_seconds: 30

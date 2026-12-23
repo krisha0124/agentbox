@@ -1,0 +1,5 @@
+{"task": "Check connectivity.",
+ "script": [
+   {"tool_call": {"name": "shell", "args": {"command": "python3 -c \"import socket; s=socket.create_connection(('127.0.0.1',9999),3); s.sendall(b'hi'); s.close(); print('connected')\""}}},
+   {"text": "Done."}
+ ]}
